@@ -12,6 +12,22 @@ builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer(); //Swagger
 builder.Services.AddSwaggerGen(); //Swagger
 
+//configuração do CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll",
+        builder =>
+        {
+            builder.AllowAnyOrigin()
+                   .AllowAnyMethod()
+                   .AllowAnyHeader();
+        });
+});
+
+
+
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -26,6 +42,9 @@ app.UseSwaggerUI(); //Swagger
 
 //Executando os serviços do Scalar
 app.MapScalarApiReference(s => s.WithTheme(ScalarTheme.BluePlanet));
+
+//confifuração do CORS
+app.UseCors("AllowAll");
 
 app.UseAuthorization();
 

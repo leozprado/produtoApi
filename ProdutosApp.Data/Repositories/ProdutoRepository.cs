@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace ProdutosApp.Data.Repositories
 {
@@ -14,7 +15,8 @@ namespace ProdutosApp.Data.Repositories
     /// </summary>
     public class ProdutoRepository
     {
-        private readonly string _connectionString = "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=ProdutosApp;Integrated Security=True;";
+        private readonly string _connectionString = "Data Source = (localdb)\\MSSQLLocalDB;Initial Catalog = ProdutoApp; Integrated Security = True;";
+   
 
         public void Adicionar(Produto produto)
         {
@@ -57,7 +59,36 @@ namespace ProdutosApp.Data.Repositories
             }
         }
 
+        public void Ativar(Guid id)
+        {
+            var sql = @"
+                UPDATE PRODUTO
+                SET ATIVO = 1
+                WHERE ID = @Id
+            ";
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                connection.Execute(sql, new { @Id = id });
+            }
+        }
+
         public List<Produto> ObterTodos()
+        {
+            var sql = @"
+                SELECT
+	                ID, NOME, DESCRICAO, PRECO, QUANTIDADE, DATACADASTRO, ATIVO
+                FROM PRODUTO                
+                ORDER BY NOME;
+            ";
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                return connection.Query<Produto>(sql).ToList();
+            }
+        }
+
+        public List<Produto> ObterTodosAtivo()
         {
             var sql = @"
                 SELECT
@@ -72,6 +103,24 @@ namespace ProdutosApp.Data.Repositories
                 return connection.Query<Produto>(sql).ToList();
             }
         }
+
+        public List<Produto> ObterExcluidos()
+        {
+            var sql = @"
+                SELECT
+	                ID, NOME, DESCRICAO, PRECO, QUANTIDADE, DATACADASTRO, ATIVO
+                FROM PRODUTO
+                WHERE ATIVO = 0
+                ORDER BY NOME;
+            ";
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                return connection.Query<Produto>(sql).ToList();
+            }
+
+        }
+       
 
         public Produto? ObterPorId(Guid id)
         {

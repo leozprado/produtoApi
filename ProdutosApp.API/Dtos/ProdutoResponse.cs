@@ -9,6 +9,7 @@
         string Descricao,       //Descrição do produto
         decimal Preco,          //Preço do produto
         int Quantidade,         //Quantidade em estoque
-        DateTime DataCadastro   //Data de cadastro do produto
+        DateTime DataCadastro,   //Data de cadastro do produto
+        bool Ativo // se o produto está excluido ou não.
         );
 }
